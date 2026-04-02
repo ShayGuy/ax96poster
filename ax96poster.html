@@ -94,10 +94,21 @@ function makeSVG()
   svg.style.position = "relative";
   svg.style.visibility = "hidden";
 
+  const params = new URLSearchParams(window.location.search);
+  const query = params.get('query').toLowerCase();
+  var charatersCount = 0;
+
   var children = map.children;
   for(var i = 0; i < children.length; i++)
   {
     var area = children[i];
+    var title = area.title;
+
+    // If search filter
+    if(params.has('query') && !title.toLowerCase().includes(query)){
+      continue;
+    }
+
     var type = area.shape;
     if(type==="circle")
     {
@@ -111,7 +122,18 @@ function makeSVG()
     {
       svg.appendChild(makePoly(area));
     }
+
+    charatersCount++;
   }
+
+  if(params.has('query') && query != ''){
+    document.getElementById('input-search').value = query;
+    document.getElementById("characters-count").innerText = charatersCount + ' character(s) found';
+
+    toggleSVG();
+  }
+
+
 }
 
 function toggleSVG()
@@ -119,6 +141,15 @@ function toggleSVG()
   var svg = document.getElementById("animesvg");
   var v = svg.style.visibility;
   svg.style.visibility = "visible" === v ? "hidden" : "visible";
+}
+
+function filterSearch(){
+  const inputSearch = document.getElementById('input-search');
+  const query = inputSearch ? inputSearch.value : '';
+
+  const url = new URL(window.location.href);
+  url.searchParams.set('query', query);
+  window.location.href = url.toString();
 }
 
 window.onload = makeSVG;
@@ -129,6 +160,10 @@ window.onload = makeSVG;
 <body>
 
 <button type="button" onclick="toggleSVG()">Highlight labeled characters</button>
+
+<input type="text" id="input-search" placeholder="Higlight characters from search" style="width: 200px">
+<button type="button" onclick="filterSearch()">Filter</button>
+<span id="characters-count"></span>
 
 <div id="container">
 <img src="img/loadsofanime.jpg" style="position:absolute;" usemap="#animemap"><!--<img src="./loadsofanime_files/loadsofanime.jpg" style="position:absolute;" usemap="#animemap">-->
