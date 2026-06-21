@@ -95,7 +95,8 @@ function makeSVG()
   svg.style.visibility = "hidden";
 
   const params = new URLSearchParams(window.location.search);
-  const query = params.get('query').toLowerCase();
+  const query = params.get('query') ? params.get('query').toLowerCase() : null;
+  
   var charatersCount = 0;
 
   var children = map.children;
